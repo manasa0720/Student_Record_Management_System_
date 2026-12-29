@@ -14,7 +14,7 @@ struct Student
 struct Student s[MAX];
 int count = 0;
 
-/* Generate roll number */
+
 int nextRoll()
 {
     int i, max = 100;
@@ -28,7 +28,7 @@ int nextRoll()
     return max + 1;
 }
 
-/* Search by roll number */
+
 int searchRoll(int roll)
 {
     int i;
@@ -42,7 +42,6 @@ int searchRoll(int roll)
     return -1;
 }
 
-/* Search by name */
 int searchName(char name[])
 {
     int i, j, same;
@@ -66,8 +65,6 @@ int searchName(char name[])
 
     return -1;
 }
-
-/* Add student */
 void addStudent()
 {
     if(count == MAX)
@@ -102,8 +99,6 @@ void addStudent()
 
     printf("\nStudent added successfully!\n");
 }
-
-/* Display students */
 void displayStudents()
 {
     int i;
@@ -118,12 +113,9 @@ void displayStudents()
 
     for(i = 0; i < count; i++)
     {
-        printf("%d\t%s\t%.2f\n",
-               s[i].roll, s[i].name, s[i].percentage);
+        printf("%d\t%s\t%.2f\n", s[i].roll, s[i].name, s[i].percentage);
     }
 }
-
-/* Delete student */
 void deleteStudent()
 {
     int choice, roll, pos, i;
@@ -186,8 +178,6 @@ void deleteStudent()
         printf("\nDelete cancelled!\n");
     }
 }
-
-/* Modify student */
 void modifyStudent()
 {
     int choice, roll, pos, update;
@@ -267,8 +257,6 @@ void modifyStudent()
     else
         printf("\nInvalid choice!\n");
 }
-
-/* Sort by name */
 void sortByName()
 {
     struct Student temp[MAX], t;
@@ -293,11 +281,8 @@ void sortByName()
     printf("\nStudents Sorted by Name:\n");
 
     for(i = 0; i < count; i++)
-        printf("%d\t%s\t%.2f\n",
-               temp[i].roll, temp[i].name, temp[i].percentage);
+        printf("%d\t%s\t%.2f\n", temp[i].roll, temp[i].name, temp[i].percentage);
 }
-
-/* Sort by percentage */
 void sortByPercentage()
 {
     struct Student temp[MAX], t;
@@ -322,11 +307,8 @@ void sortByPercentage()
     printf("\nStudents Sorted by Percentage:\n");
 
     for(i = 0; i < count; i++)
-        printf("%d\t%s\t%.2f\n",
-               temp[i].roll, temp[i].name, temp[i].percentage);
+        printf("%d\t%s\t%.2f\n", temp[i].roll, temp[i].name, temp[i].percentage);
 }
-
-/* Reverse display */
 void reverseStudents()
 {
     int i;
@@ -334,11 +316,8 @@ void reverseStudents()
     printf("\nStudents in Reverse Order:\n");
 
     for(i = count - 1; i >= 0; i--)
-        printf("%d\t%s\t%.2f\n",
-               s[i].roll, s[i].name, s[i].percentage);
+        printf("%d\t%s\t%.2f\n", s[i].roll, s[i].name, s[i].percentage);
 }
-
-/* Save records */
 void saveRecords()
 {
     FILE *fp;
@@ -354,16 +333,13 @@ void saveRecords()
 
     for(i = 0; i < count; i++)
     {
-        fprintf(fp, "%d|%s|%.2f\n",
-                s[i].roll, s[i].name, s[i].percentage);
+        fprintf(fp, "%d|%s|%.2f\n", s[i].roll, s[i].name, s[i].percentage);
     }
 
     fclose(fp);
 
     printf("\nRecords saved successfully!\n");
 }
-
-/* Load records */
 void loadRecords()
 {
     FILE *fp;
@@ -384,8 +360,6 @@ void loadRecords()
 
     fclose(fp);
 }
-
-/* Main function */
 int main()
 {
     char choice;

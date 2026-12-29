@@ -1,0 +1,472 @@
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+#define MAX 100
+
+struct Student
+{
+    int roll;
+    char name[50];
+    float percentage;
+};
+
+struct Student s[MAX];
+int count = 0;
+
+/* Generate roll number */
+int nextRoll()
+{
+    int i, max = 100;
+
+    for(i = 0; i < count; i++)
+    {
+        if(s[i].roll > max)
+            max = s[i].roll;
+    }
+
+    return max + 1;
+}
+
+/* Search by roll number */
+int searchRoll(int roll)
+{
+    int i;
+
+    for(i = 0; i < count; i++)
+    {
+        if(s[i].roll == roll)
+            return i;
+    }
+
+    return -1;
+}
+
+/* Search by name */
+int searchName(char name[])
+{
+    int i, j, same;
+
+    for(i = 0; i < count; i++)
+    {
+        same = 1;
+
+        for(j = 0; s[i].name[j] != '\0' || name[j] != '\0'; j++)
+        {
+            if(tolower(s[i].name[j]) != tolower(name[j]))
+            {
+                same = 0;
+                break;
+            }
+        }
+
+        if(same == 1)
+            return i;
+    }
+
+    return -1;
+}
+
+/* Add student */
+void addStudent()
+{
+    if(count == MAX)
+    {
+        printf("\nStudent list is full!\n");
+        return;
+    }
+
+    s[count].roll = nextRoll();
+
+    printf("\nEnter student name: ");
+    scanf("%49s", s[count].name);
+
+    do
+    {
+        printf("Enter percentage: ");
+
+        if(scanf("%f", &s[count].percentage) != 1)
+        {
+            printf("Enter a valid number!\n");
+
+            while(getchar() != '\n');
+            s[count].percentage = -1;
+        }
+
+        if(s[count].percentage < 0 || s[count].percentage > 100)
+            printf("Percentage must be between 0 and 100!\n");
+
+    }while(s[count].percentage < 0 || s[count].percentage > 100);
+
+    count++;
+
+    printf("\nStudent added successfully!\n");
+}
+
+/* Display students */
+void displayStudents()
+{
+    int i;
+
+    if(count==0)
+    {
+        printf("\nNo records found!\n");
+        return;
+    }
+
+    printf("\nRoll No\tName\tPercentage\n");
+
+    for(i = 0; i < count; i++)
+    {
+        printf("%d\t%s\t%.2f\n",
+               s[i].roll, s[i].name, s[i].percentage);
+    }
+}
+
+/* Delete student */
+void deleteStudent()
+{
+    int choice, roll, pos, i;
+    char name[50], confirm;
+
+    if(count==0)
+    {
+        printf("\nNo records found!\n");
+        return;
+    }
+
+    printf("\n1. Delete by Roll Number");
+    printf("\n2. Delete by Name");
+    printf("\nEnter choice: ");
+    scanf("%d", &choice);
+
+    if(choice == 1)
+    {
+        printf("Enter roll number: ");
+        scanf("%d",&roll);
+
+        pos = searchRoll(roll);
+    }
+    else if(choice==2)
+    {
+        printf("Enter name: ");
+        scanf("%49s", name);
+
+        pos = searchName(name);
+    }
+    else
+    {
+        printf("\nInvalid choice!\n");
+        return;
+    }
+
+    if(pos==-1)
+    {
+        printf("\nStudent not found!\n");
+        return;
+    }
+
+    printf("\nName: %s", s[pos].name);
+    printf("\nRoll: %d", s[pos].roll);
+
+    printf("\nConfirm delete (Y/N): ");
+    scanf(" %c", &confirm);
+
+    if(confirm == 'Y' || confirm == 'y')
+    {
+        for(i = pos; i < count - 1; i++)
+            s[i] = s[i + 1];
+
+        count--;
+
+        printf("\nStudent deleted successfully!\n");
+    }
+    else
+    {
+        printf("\nDelete cancelled!\n");
+    }
+}
+
+/* Modify student */
+void modifyStudent()
+{
+    int choice, roll, pos, update;
+    char name[50];
+
+    if(count == 0)
+    {
+        printf("\nNo records found!\n");
+        return;
+    }
+
+    printf("\n1. Search by Roll Number");
+    printf("\n2. Search by Name");
+    printf("\nEnter choice: ");
+    scanf("%d", &choice);
+
+    if(choice==1)
+    {
+        printf("Enter roll number: ");
+        scanf("%d", &roll);
+
+        pos = searchRoll(roll);
+    }
+    else if(choice==2)
+    {
+        printf("Enter name: ");
+        scanf("%49s", name);
+
+        pos = searchName(name);
+    }
+    else
+    {
+        printf("\nInvalid choice!\n");
+        return;
+    }
+
+    if(pos == -1)
+    {
+        printf("\nStudent not found!\n");
+        return;
+    }
+
+    printf("\n1. Modify Name");
+    printf("\n2. Modify Percentage");
+    printf("\n3. Modify Both");
+    printf("\nEnter choice: ");
+    scanf("%d", &update);
+
+    if(update == 1 || update == 3)
+    {
+        printf("Enter new name: ");
+        scanf("%49s", s[pos].name);
+    }
+
+    if(update == 2 || update == 3)
+    {
+        do
+        {
+            printf("Enter new percentage: ");
+
+            if(scanf("%f", &s[pos].percentage) != 1)
+            {
+                printf("Enter a valid number!\n");
+
+                while(getchar() != '\n');
+                s[pos].percentage = -1;
+            }
+
+            if(s[pos].percentage < 0 || s[pos].percentage > 100)
+                printf("Enter percentage between 0 and 100!\n");
+
+        }while(s[pos].percentage < 0 || s[pos].percentage > 100);
+    }
+
+    if(update >= 1 && update <= 3)
+        printf("\nStudent updated successfully!\n");
+    else
+        printf("\nInvalid choice!\n");
+}
+
+/* Sort by name */
+void sortByName()
+{
+    struct Student temp[MAX], t;
+    int i, j;
+
+    for(i = 0; i < count; i++)
+        temp[i] = s[i];
+
+    for(i = 0; i < count - 1; i++)
+    {
+        for(j = i + 1; j < count; j++)
+        {
+            if(strcmp(temp[i].name, temp[j].name) > 0)
+            {
+                t = temp[i];
+                temp[i] = temp[j];
+                temp[j] = t;
+            }
+        }
+    }
+
+    printf("\nStudents Sorted by Name:\n");
+
+    for(i = 0; i < count; i++)
+        printf("%d\t%s\t%.2f\n",
+               temp[i].roll, temp[i].name, temp[i].percentage);
+}
+
+/* Sort by percentage */
+void sortByPercentage()
+{
+    struct Student temp[MAX], t;
+    int i, j;
+
+    for(i = 0; i < count; i++)
+        temp[i] = s[i];
+
+    for(i = 0; i < count - 1; i++)
+    {
+        for(j = i + 1; j < count; j++)
+        {
+            if(temp[i].percentage < temp[j].percentage)
+            {
+                t = temp[i];
+                temp[i] = temp[j];
+                temp[j] = t;
+            }
+        }
+    }
+
+    printf("\nStudents Sorted by Percentage:\n");
+
+    for(i = 0; i < count; i++)
+        printf("%d\t%s\t%.2f\n",
+               temp[i].roll, temp[i].name, temp[i].percentage);
+}
+
+/* Reverse display */
+void reverseStudents()
+{
+    int i;
+
+    printf("\nStudents in Reverse Order:\n");
+
+    for(i = count - 1; i >= 0; i--)
+        printf("%d\t%s\t%.2f\n",
+               s[i].roll, s[i].name, s[i].percentage);
+}
+
+/* Save records */
+void saveRecords()
+{
+    FILE *fp;
+    int i;
+
+    fp = fopen("student.txt", "w");
+
+    if(fp == NULL)
+    {
+        printf("\nFile cannot be opened!\n");
+        return;
+    }
+
+    for(i = 0; i < count; i++)
+    {
+        fprintf(fp, "%d|%s|%.2f\n",
+                s[i].roll, s[i].name, s[i].percentage);
+    }
+
+    fclose(fp);
+
+    printf("\nRecords saved successfully!\n");
+}
+
+/* Load records */
+void loadRecords()
+{
+    FILE *fp;
+
+    fp = fopen("student.txt", "r");
+
+    if(fp == NULL)
+        return;
+
+    while(count < MAX &&
+          fscanf(fp, "%d|%49[^|]|%f",
+                 &s[count].roll,
+                 s[count].name,
+                 &s[count].percentage) == 3)
+    {
+        count++;
+    }
+
+    fclose(fp);
+}
+
+/* Main function */
+int main()
+{
+    char choice;
+    int exitChoice;
+
+    loadRecords();
+
+    do
+    {
+        printf("\n\n===== STUDENT RECORD MANAGEMENT =====");
+        printf("\nA. Add Student");
+        printf("\nD. Delete Student");
+        printf("\nM. Modify Student");
+        printf("\nS. Sort by Name");
+        printf("\nT. Sort by Percentage");
+        printf("\nR. Reverse Display");
+        printf("\nV. View Students");
+        printf("\nE. Exit");
+
+        printf("\nEnter your choice: ");
+        scanf(" %c", &choice);
+
+        switch(toupper(choice))
+        {
+            case 'A':
+                addStudent();
+                break;
+
+            case 'D':
+                deleteStudent();
+                break;
+
+            case 'M':
+                modifyStudent();
+                break;
+
+            case 'S':
+                sortByName();
+                break;
+
+            case 'T':
+                sortByPercentage();
+                break;
+
+            case 'R':
+                reverseStudents();
+                break;
+
+            case 'V':
+                displayStudents();
+                break;
+
+            case 'E':
+                printf("\n1. Save and Exit");
+                printf("\n2. Exit Without Saving");
+                printf("\n3. Cancel Exit");
+                printf("\nEnter choice: ");
+                scanf("%d", &exitChoice);
+
+                if(exitChoice == 1)
+                {
+                    saveRecords();
+                    return 0;
+                }
+                else if(exitChoice == 2)
+                {
+                    printf("\nExited without saving!\n");
+                    return 0;
+                }
+                else
+                {
+                    printf("\nExit cancelled!\n");
+                }
+
+                break;
+
+            default:
+                printf("\nInvalid choice!\n");
+        }
+
+    }while(1);
+
+    return 0;
+}

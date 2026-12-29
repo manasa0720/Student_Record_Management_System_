@@ -1,5 +1,7 @@
 Student_Record_Management_System_
+
 A simple Student Record Management System developed using C programming.
+
 **What This Project Is**
 
 A menu-driven, console-based Student Record Management System written in C. The program runs in a terminal window and lets you manage basic student records:
